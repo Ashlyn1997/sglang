@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODEL_PATH="${1:?usage: $0 MODEL_PATH {CUDA_REFERENCE_JSON | --nvidia-model-card README.md} [REVISION]}"
+MODEL_PATH="${1:?usage: $0 MODEL_PATH REFERENCE_JSON_OR_MODEL_CARD [REVISION]}"
 shift
 if [[ "${1:-}" == --nvidia-model-card ]]; then
   REFERENCE_FLAG="$1"
