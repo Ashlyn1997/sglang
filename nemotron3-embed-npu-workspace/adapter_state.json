@@ -7,18 +7,20 @@
     "last_completed_step": 4,
     "iteration_count": 1,
     "max_iterations": 20,
-    "next_action": "resolve_kernel_package_mismatch",
+    "next_action": "collect_cuda_reference_and_validate_real_weights",
     "precision_suspect": false,
     "precision_only": false,
     "adapter_strategy": "direct_use",
     "requires_new_adapter": false,
     "paths": {
         "sglang_python_dir": "/workspace/ascend_sglang_dev/sglang/python",
-        "sgl_kernel_npu_dir": "/usr/local/python3.11.15/lib/python3.11/site-packages/sgl_kernel_npu",
+        "sgl_kernel_npu_dir": "/workspace/nemotron-a2-runtime/lib/python3.11/site-packages/sgl_kernel_npu",
         "gsm8k_data_path": "/workspace/ascend_sglang_dev/sglang/nemotron3-embed-npu-workspace/data/gsm8k.jsonl"
     },
     "validation": {
-        "dummy_passed": false,
+        "dummy_passed": true,
+        "dummy_device": "Ascend 910B3 (A2)",
+        "dummy_elapsed_seconds": 102.963,
         "real_weight_passed": false,
         "gsm8k_passed": false
     },
@@ -40,5 +42,5 @@
         }
     },
     "created_at": "2026-12-12_04:26:49",
-    "last_update": "2026-12-13_08:26:43"
+    "last_update": "2026-12-14"
 }

@@ -36,3 +36,13 @@
 - 以 SGLang 仓库内的 `nemotron3-embed-npu-workspace/` 为准，保留开发机验证历史。
 - 修复测试中已提交的合并冲突标记，保留 A3 nightly 注册及 Native SDPA、FIA 对照。
 - 小模型脚本从自身位置定位仓库，真实权重脚本复用小模型入口。精度报告统一放在实验目录根部。
+
+## A2 小模型重试 @ 2026-12-14
+
+- 将 `/usr/local/python3.11.15/bin` 加入 `PATH` 后，测试生成了小模型 checkpoint。Native SDPA 和 FIA 均在导入 `sgl_kernel_npu.operators.attention` 时退出，推理尚未开始。
+- 同一容器从 `/tmp` 加载镜像自带的 `/sgl-workspace/sglang` 时，`Engine` 导入通过，确认现有依赖可用于镜像自带的 SGLang。
+
+## A2 小模型回归通过 @ 2026-12-14
+
+- 使用 CANN 9.0、源码构建的 kernel 子集和 `/workspace/nemotron-a2-runtime`，通过 Native SDPA 与 FIA 的两组 BF16 小模型对照。
+- unittest 最终结果为 `Ran 1 test in 102.963s`、`OK`。正式权重及 A3 验证仍待执行。

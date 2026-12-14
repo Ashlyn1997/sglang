@@ -3,6 +3,21 @@ set -euo pipefail
 
 MODEL_PATH="${1:?usage: $0 MODEL_PATH CUDA_REFERENCE_JSON [REVISION]}"
 CUDA_REFERENCE="${2:?pass the JSON generated on CUDA with --cuda-reference}"
+
+if [[ -d "$MODEL_PATH" ]]; then
+  if [[ ! -r "$MODEL_PATH/config.json" ]]; then
+    printf 'Model directory is missing a readable config.json: %s\n' "$MODEL_PATH" >&2
+    exit 2
+  fi
+elif [[ "$MODEL_PATH" == /* || "$MODEL_PATH" == ./* || "$MODEL_PATH" == ../* ]]; then
+  printf 'Model directory not found: %s\n' "$MODEL_PATH" >&2
+  exit 2
+fi
+if [[ ! -f "$CUDA_REFERENCE" || ! -r "$CUDA_REFERENCE" ]]; then
+  printf 'CUDA reference JSON not found or unreadable: %s\n' "$CUDA_REFERENCE" >&2
+  exit 2
+fi
+
 COMPARE_ARGS=(--compare-to "$CUDA_REFERENCE")
 if [[ -n "${3:-}" ]]; then
   COMPARE_ARGS+=(--revision "$3")
