@@ -1,7 +1,7 @@
 # 适配任务计划: Nemotron-3-Embed-1B-BF16
 
 > 创建时间: 2026-12-12_04:26:49
-> 工作目录: /workspace/ascend_sglang_dev/sglang/ascend-sglang/../nemotron3-embed-npu-workspace
+> 工作目录: SGLang 仓库内的 `nemotron3-embed-npu-workspace/`
 > Skill: sglang-npu-adapter
 
 ## 阶段进度
@@ -24,4 +24,3 @@
 (每个 Step 完成后追加一条:决策/调整理由)
 
 - Step 4: 无额外模型代码修改；目标仓库已包含最新专用实现，仅补充 NPU 测试注册。
-

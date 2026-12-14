@@ -1,6 +1,6 @@
 {
     "skill_dir": "/workspace/ascend_sglang_dev/ascend-sglang/.claude/skills/sglang-npu-adapter/claude-code/skills/sglang-npu-adapter",
-    "workspace_dir": "/workspace/ascend_sglang_dev/nemotron3-embed-npu-workspace",
+    "workspace_dir": "/workspace/ascend_sglang_dev/sglang/nemotron3-embed-npu-workspace",
     "model_name": "Nemotron-3-Embed-1B-BF16",
     "model_path": "nvidia/Nemotron-3-Embed-1B-BF16",
     "current_step": 5,
@@ -15,7 +15,7 @@
     "paths": {
         "sglang_python_dir": "/workspace/ascend_sglang_dev/sglang/python",
         "sgl_kernel_npu_dir": "/usr/local/python3.11.15/lib/python3.11/site-packages/sgl_kernel_npu",
-        "gsm8k_data_path": "/workspace/ascend_sglang_dev/nemotron3-embed-npu-workspace/data/gsm8k.jsonl"
+        "gsm8k_data_path": "/workspace/ascend_sglang_dev/sglang/nemotron3-embed-npu-workspace/data/gsm8k.jsonl"
     },
     "validation": {
         "dummy_passed": false,

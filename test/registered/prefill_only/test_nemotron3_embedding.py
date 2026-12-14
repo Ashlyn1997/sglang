@@ -18,11 +18,12 @@ from tokenizers.pre_tokenizers import WhitespaceSplit
 from transformers import Ministral3Config, Ministral3Model, PreTrainedTokenizerFast
 
 from sglang import Engine
+from sglang.srt.utils import is_npu
 from sglang.test.ci.ci_register import register_cuda_ci, register_npu_ci
 from sglang.test.test_utils import CustomTestCase
 
 register_cuda_ci(est_time=46, stage="extra-a", runner_config="1-gpu-small")
-register_npu_ci(est_time=46, suite="full-test-1-npu-a3", nightly=True)
+register_npu_ci(est_time=120, suite="full-test-1-npu-a3", nightly=True)
 
 PROMPTS = ["t3 t4", "t5 t6 t7 t8 t9", " ".join(["t10", "t11"] * 24)]
 
@@ -37,7 +38,7 @@ class TestNemotron3Embedding(CustomTestCase):
             intermediate_size=512,
             num_hidden_layers=2,
             num_attention_heads=2,
-            num_key_value_heads=2,
+            num_key_value_heads=1,
             head_dim=128,
             max_position_embeddings=128,
             original_max_position_embeddings=128,
@@ -61,14 +62,16 @@ class TestNemotron3Embedding(CustomTestCase):
             pad_token="t0",
             bos_token="t1",
             eos_token="t2",
+            padding_side="left",
         )
 
-        cls.references = []
         with torch.no_grad():
-            for prompt in PROMPTS:
-                tokens = tokenizer(prompt, return_tensors="pt")
-                hidden = hf_model(**tokens).last_hidden_state
-                cls.references.append(F.normalize(hidden.mean(dim=1), dim=-1)[0])
+            tokens = tokenizer(PROMPTS, padding=True, return_tensors="pt")
+            mask = tokens.attention_mask
+            position_ids = (mask.cumsum(dim=1) - 1).clamp_min(0)
+            hidden = hf_model(**tokens, position_ids=position_ids).last_hidden_state
+            pooled = hidden.float().masked_fill(~mask.bool().unsqueeze(-1), 0).sum(1)
+            cls.references = F.normalize(pooled / mask.sum(1, keepdim=True), dim=-1)
 
         cls.model_dir = tempfile.TemporaryDirectory()
         hf_model.save_pretrained(cls.model_dir.name)
@@ -104,6 +107,7 @@ class TestNemotron3Embedding(CustomTestCase):
         finally:
             engine.shutdown()
 
+    @unittest.skipUnless(torch.cuda.is_available(), "requires CUDA")
     def test_fp32_torch_native_matches_hf(self):
         def assert_close(actual, expected):
             torch.testing.assert_close(actual, expected, atol=2e-5, rtol=2e-4)
@@ -126,16 +130,22 @@ class TestNemotron3Embedding(CustomTestCase):
 
         self._check(dtype="bfloat16", engine_kwargs={}, assert_close=assert_close)
 
-    @unittest.skipUnless(
-        hasattr(torch, "npu") and torch.npu.is_available(),
-        "requires an Ascend NPU",
-    )
-    def test_bf16_npu_matches_hf(self):
+    @unittest.skipUnless(is_npu(), "requires an Ascend NPU")
+    def test_bf16_ascend_matches_hf(self):
         def assert_close(actual, expected):
+            self.assertAlmostEqual(actual.norm().item(), 1.0, delta=1e-5)
             cosine = F.cosine_similarity(actual, expected, dim=0).item()
             self.assertGreaterEqual(cosine, 0.999)
 
-        self._check(dtype="bfloat16", engine_kwargs={}, assert_close=assert_close)
+        for use_fia in ("0", "1"):
+            with self.subTest(use_fia=use_fia), patch.dict(
+                os.environ, {"ASCEND_USE_FIA": use_fia, "ASCEND_USE_FA": "0"}
+            ):
+                self._check(
+                    dtype="bfloat16",
+                    engine_kwargs={"device": "npu", "attention_backend": "ascend"},
+                    assert_close=assert_close,
+                )
 
 
 if __name__ == "__main__":

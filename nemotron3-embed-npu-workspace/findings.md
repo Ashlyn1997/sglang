@@ -33,3 +33,8 @@
 - 无需新增或修改模型适配类：上游目标仓库已是 direct_use 可运行实现。
 - 目标改动仅为 NPU 测试注册和 BF16 用例，避免与旧 Ascend 仓库整文件冲突。
 
+
+### 实验目录同步
+
+- 以 SGLang 仓库内的 `nemotron3-embed-npu-workspace/` 为准。之前的路径是历史环境记录，两份脚本均由自身位置定位仓库。
+- 当前分支为 `feat/nemotron3-embed-ascend-a3`。已修复提交 `c7d7be8` 中 Nemotron 测试的合并冲突标记，继续沿用开发机记录中的 kernel 包版本阻塞。
