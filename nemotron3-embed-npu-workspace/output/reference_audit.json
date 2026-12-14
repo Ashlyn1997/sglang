@@ -1,0 +1,36 @@
+{
+  "target": {
+    "file": "/workspace/ascend_sglang_dev/ascend-sglang/python/sglang/srt/models/ministral3.py",
+    "family": "Ministral3",
+    "classes": [
+      "Ministral3Attention",
+      "Ministral3DecoderLayer",
+      "Ministral3ForCausalLM",
+      "Ministral3Model"
+    ],
+    "device_imports": []
+  },
+  "references": [
+    {
+      "file": "/workspace/ascend_sglang_dev/sglang/python/sglang/srt/models/nemotron3_embedding.py",
+      "family": "Embedding",
+      "score": 1,
+      "device_imports": []
+    }
+  ],
+  "delta": {
+    "device_methods_only_in_reference": [],
+    "device_imports_only_in_reference": [],
+    "device_branches_only_in_reference": [],
+    "device_classes_only_in_reference": [],
+    "generic_methods_only_in_reference": [
+      "load_weights"
+    ],
+    "generic_classes_only_in_reference": [
+      "EmbeddingNemotron3Model",
+      "_FP32Pooler"
+    ]
+  },
+  "verdict": "parity",
+  "recommendation": "目标与同族参考未发现设备/后端相关结构差异；仍建议结合运行验证，不要只看 config.json。"
+}

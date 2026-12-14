@@ -1,0 +1,109 @@
+{
+  "python": {
+    "status": "ok",
+    "version": "3.11.15",
+    "message": "Python版本满足要求"
+  },
+  "packages": {
+    "torch": {
+      "status": "ok",
+      "version": "2.10.0+cpu"
+    },
+    "transformers": {
+      "status": "ok",
+      "version": "5.8.1"
+    },
+    "sglang": {
+      "status": "ok",
+      "version": "0.5.14.dev172+gf308abc05",
+      "path": "/sgl-workspace/sglang/python/sglang"
+    },
+    "flashinfer": {
+      "status": "missing",
+      "version": null
+    },
+    "requests": {
+      "status": "ok",
+      "version": "2.34.0"
+    }
+  },
+  "devices": {
+    "gpu": false,
+    "npu": true,
+    "gpu_count": 0,
+    "npu_count": 1,
+    "npu_names": [
+      "Ascend910B3"
+    ]
+  },
+  "memory": {
+    "total_gb": 2014.33,
+    "available_gb": 1965.36
+  },
+  "disk": {
+    "total_gb": 5.0,
+    "free_gb": 4.05
+  },
+  "container": {
+    "in_container": true,
+    "runtime": "docker",
+    "container_id": "95846a279ee7f15209f7c3f1ef2eac59220f2fe9b53c6a43675115e6bef8f67e",
+    "hostname": "95846a279ee7",
+    "image": null,
+    "key_env": {
+      "PYTHONPATH": "/usr/local/Ascend/cann-9.0.0/python/site-packages:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:",
+      "LD_LIBRARY_PATH": "/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/cann-9.0.0/lib64:/usr/local/Ascend/cann-9.0.0/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.0.0/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.11.15/lib:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/dcmi:/usr/local/Ascend/add-ons:/usr/lib64",
+      "PATH": "/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/cann-9.0.0/tools/bishengir/bin:/usr/local/Ascend/cann-9.0.0/bin:/usr/local/Ascend/cann-9.0.0/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/profiler/bin:/usr/local/Ascend/cann-9.0.0/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.0.0/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.0.0/tools/msobjdump:/root/.local/share/code-server/User/globalStorage/github.copilot-chat/debugCommand:/root/.local/share/code-server/User/globalStorage/github.copilot-chat/copilotCli:/root/codeserver/lib/vscode/bin/remote-cli:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/python3.11.15/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/Ascend/driver/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.local/share/code-server/extensions/ms-python.debugpy-2026.6.0-linux-arm64/bundled/scripts/noConfigScripts",
+      "ASCEND_HOME_PATH": "/usr/local/Ascend/cann-9.0.0",
+      "ASCEND_TOOLKIT_HOME": "/usr/local/Ascend/cann-9.0.0",
+      "ASCEND_OPP_PATH": "/usr/local/Ascend/cann-9.0.0/opp",
+      "ASCEND_AICPU_PATH": "/usr/local/Ascend/cann-9.0.0"
+    },
+    "cwd": "/workspace/ascend_sglang_dev/ascend-sglang",
+    "user": null,
+    "init_process": "bash",
+    "python_executable": "/usr/local/python3.11.15/bin/python"
+  },
+  "precision_fingerprint": {
+    "chip": "unknown",
+    "cann_version": "unknown",
+    "torch_npu": {
+      "status": "ok",
+      "version": "2.10.0",
+      "path": "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu",
+      "patched": false
+    },
+    "sglang": {
+      "version": "0.5.14.dev172+gf308abc05",
+      "path": "/sgl-workspace/sglang/python/sglang",
+      "install": "editable",
+      "patched_files": [],
+      "git_sha": "f308abc05212c2f5f455de22a525e14afa63ee4f"
+    },
+    "site_packages": {
+      "transformers": {
+        "present": true,
+        "version": "5.8.1",
+        "path": "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/__init__.py"
+      },
+      "mindie_turbo": {
+        "present": false
+      },
+      "modelslim": {
+        "present": false
+      },
+      "ascend_nn": {
+        "present": false
+      }
+    },
+    "sys_path_anomalies": [
+      "/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe",
+      "/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe",
+      "__editable__.sglang-0.5.14.dev172+gf308abc05.finder.__path_hook__"
+    ]
+  },
+  "summary": {
+    "ready": true,
+    "issues": []
+  }
+}

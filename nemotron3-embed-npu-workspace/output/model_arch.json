@@ -1,0 +1,22 @@
+{
+  "model_type": "ministral3",
+  "num_hidden_layers": 16,
+  "hidden_size": 2048,
+  "num_attention_heads": 24,
+  "dtype": "bf16",
+  "module_tree": [
+    "model.layers.{i}.self_attn",
+    "model.layers.{i}.self_attn.q_proj",
+    "model.layers.{i}.self_attn.k_proj",
+    "model.layers.{i}.self_attn.v_proj",
+    "model.layers.{i}.self_attn.o_proj",
+    "model.layers.{i}.mlp",
+    "model.layers.{i}.mlp.gate_proj",
+    "model.layers.{i}.mlp.up_proj",
+    "model.layers.{i}.mlp.down_proj",
+    "model.layers.{i}.input_layernorm",
+    "model.layers.{i}.post_attention_layernorm"
+  ],
+  "_source": "probe_model_arch.py",
+  "_note": "This is a lightweight subset of architecture-analyst output, produced by the standalone precision-rca entry."
+}

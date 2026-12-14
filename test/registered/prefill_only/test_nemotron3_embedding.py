@@ -18,10 +18,11 @@ from tokenizers.pre_tokenizers import WhitespaceSplit
 from transformers import Ministral3Config, Ministral3Model, PreTrainedTokenizerFast
 
 from sglang import Engine
-from sglang.test.ci.ci_register import register_cuda_ci
+from sglang.test.ci.ci_register import register_cuda_ci, register_npu_ci
 from sglang.test.test_utils import CustomTestCase
 
 register_cuda_ci(est_time=46, stage="extra-a", runner_config="1-gpu-small")
+register_npu_ci(est_time=46, suite="full-test-1-npu-a3", nightly=True)
 
 PROMPTS = ["t3 t4", "t5 t6 t7 t8 t9", " ".join(["t10", "t11"] * 24)]
 
@@ -119,6 +120,17 @@ class TestNemotron3Embedding(CustomTestCase):
         "requires a GPU with bf16 support",
     )
     def test_bf16_default_backend_matches_hf(self):
+        def assert_close(actual, expected):
+            cosine = F.cosine_similarity(actual, expected, dim=0).item()
+            self.assertGreaterEqual(cosine, 0.999)
+
+        self._check(dtype="bfloat16", engine_kwargs={}, assert_close=assert_close)
+
+    @unittest.skipUnless(
+        hasattr(torch, "npu") and torch.npu.is_available(),
+        "requires an Ascend NPU",
+    )
+    def test_bf16_npu_matches_hf(self):
         def assert_close(actual, expected):
             cosine = F.cosine_similarity(actual, expected, dim=0).item()
             self.assertGreaterEqual(cosine, 0.999)

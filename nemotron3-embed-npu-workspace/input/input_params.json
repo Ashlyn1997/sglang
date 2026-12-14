@@ -1,0 +1,6 @@
+{
+    "model_name": "Nemotron-3-Embed-1B-BF16",
+    "model_path": "nvidia/Nemotron-3-Embed-1B-BF16",
+    "target_device": "npu",
+    "special_requirements": []
+}

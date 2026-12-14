@@ -1,0 +1,33 @@
+# 执行日志: Nemotron-3-Embed-1B-BF16
+
+## Step 0 - 初始化 @ 2026-12-12_04:26:49
+
+- 创建目录: input/, output/, logs/, logs/agent_calls/, data/
+- 创建文件: adapter_state.json, task_plan.md, findings.md, progress.md, input/input_params.json
+
+## Step 1 - 收集上下文 @ 2026-12-13
+
+- 完成环境审计；确认 Python、torch、torch_npu 和 transformers 环境可用。
+- 确认目标设备为 1 张 Ascend910B3，工作区可用空间约 2.11 GB。
+- 确认主仓路径和 Python 包路径。
+- 未发现本地 `nvidia/Nemotron-3-Embed-1B-BF16` 配置缓存，因此进入 Step 2 前需下载或挂载模型。
+
+## 迁移到上游 SGLang 仓库 @ 2026-12-13
+
+- 确认 `/workspace/ascend_sglang_dev/sglang` 为目标仓库；该仓库分支 `feat/nemotron3-embed-ascend-a3` 已基于最新主分支。
+- 核对后发现目标仓库已包含完整 Nemotron3-Embed 实现和参考测试，未复制旧 Ascend 分支的整个文件。
+- 在目标仓库测试中新增 `register_npu_ci(full-test-1-npu-a3)` 和 BF16 NPU 对照用例。
+- FP32 NPU 测试启动时被 `sgl_kernel_npu.operators.attention` 缺失阻塞；已确认本地包为 `2026.5.1`，缺少该模块。
+
+## Step 4 - 适配代码确认 @ 2026-12-13
+
+- 核对目标仓库核心 Nemotron3 实现、配置识别和模型 override 均已存在。
+- 未覆盖或复制旧 Ascend 仓库文件；目标仓库保持最小改动。
+- 新增 NPU CI 和 BF16 NPU 测试入口。
+
+## 当前交付物 @ 2026-12-13
+
+- 已生成复现脚本：`test_nemotron3_npu.sh`
+- 已生成部分精度报告：`accuracy_report.md`
+- 目标仓库实际改动为 1 个测试文件，共 13 行新增、1 行替换。
+

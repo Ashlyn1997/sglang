@@ -1,0 +1,44 @@
+{
+    "skill_dir": "/workspace/ascend_sglang_dev/ascend-sglang/.claude/skills/sglang-npu-adapter/claude-code/skills/sglang-npu-adapter",
+    "workspace_dir": "/workspace/ascend_sglang_dev/nemotron3-embed-npu-workspace",
+    "model_name": "Nemotron-3-Embed-1B-BF16",
+    "model_path": "nvidia/Nemotron-3-Embed-1B-BF16",
+    "current_step": 5,
+    "last_completed_step": 4,
+    "iteration_count": 1,
+    "max_iterations": 20,
+    "next_action": "resolve_kernel_package_mismatch",
+    "precision_suspect": false,
+    "precision_only": false,
+    "adapter_strategy": "direct_use",
+    "requires_new_adapter": false,
+    "paths": {
+        "sglang_python_dir": "/workspace/ascend_sglang_dev/sglang/python",
+        "sgl_kernel_npu_dir": "/usr/local/python3.11.15/lib/python3.11/site-packages/sgl_kernel_npu",
+        "gsm8k_data_path": "/workspace/ascend_sglang_dev/nemotron3-embed-npu-workspace/data/gsm8k.jsonl"
+    },
+    "validation": {
+        "dummy_passed": false,
+        "real_weight_passed": false,
+        "gsm8k_passed": false
+    },
+    "step_snapshots": {
+        "1": {
+            "task_plan.md": "50f074636b081c489fa6914506b1fd204830982fa5fb16b5bb628506438df680",
+            "progress.md": "58b51f40a20d94a5751b0ef5a29270d1f1cc1da4a4a68a8c87bc867e91e0975a",
+            "findings.md": "c3e97a97b06d9679092fad7f575ce69474a401b4d15fcbab232e161413330e54"
+        },
+        "3": {
+            "task_plan.md": "bba83d21e6d3ef41336a3dae5136fed82dee91c4202c78793cd299e09155311a",
+            "progress.md": "c07686629b81dbf71e369208bcd2544ead36a0a2d91ee10f9230b32fb8b72f6a",
+            "findings.md": "ac8667f3232a92cb7bae3ddae072e773b005f8d1497d23ad750e69b7cb06ce4c"
+        },
+        "4": {
+            "task_plan.md": "888b93e07cddf286755f918d5c8462cb687ec7f9d749d0a18220eadb980604c0",
+            "progress.md": "9ff9879236a9b07148077f6323894a3dfee2cdbaf7629ad0a661e2c4b2c04b03",
+            "findings.md": "498f7ba9d6b4d9e01cd13e9dbce7f571eb102300e1ce82abfb5a642e763d95ab"
+        }
+    },
+    "created_at": "2026-12-12_04:26:49",
+    "last_update": "2026-12-13_08:26:43"
+}
