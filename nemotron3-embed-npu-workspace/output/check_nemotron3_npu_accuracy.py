@@ -1,8 +1,11 @@
-"""Generate a CUDA FP32 reference or compare Ascend BF16 embeddings with it."""
+"""Compare Ascend embeddings with CUDA vectors or NVIDIA's published scores."""
 
 import argparse
+import ast
+import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 import torch
@@ -25,6 +28,45 @@ TEXTS = [
 MIN_COSINE = 0.999
 NORM_ATOL = 1e-5
 BATCH_ATOL = 1e-5
+PUBLISHED_SCORE_ATOL = 0.01
+
+
+def model_card_reference(card):
+    code = re.search(r"^### Transformers\s*\n.*?```python\n(.*?)```", card, re.M | re.S)
+    output = re.search(
+        r"<summary>Transformers Expected Output</summary>\s*```text\n(.*?)```",
+        card,
+        re.S,
+    )
+    if code is None or output is None:
+        raise ValueError(
+            "Expected the Transformers example and output in the NVIDIA model card."
+        )
+
+    lists = []
+    for name in ("QUERIES", "DOCUMENTS"):
+        assignment = re.search(rf"^{name}\s*=\s*\[\s*\n(.*?)^\]", code[1], re.M | re.S)
+        if assignment is None:
+            raise ValueError(f"Missing {name} in the NVIDIA model card example.")
+        values = re.findall(r'"((?:\\.|[^"\\])*)"', assignment[1], re.S)
+        # The model card uses a literal line break inside the last document.
+        lists.append(
+            [ast.literal_eval('"' + value.replace("\n", r"\n") + '"') for value in values]
+        )
+    queries, documents = lists
+    rows = re.findall(r"^q\[(\d+)\][ \t]+(.+)$", output[1], re.M)
+    scores = [[float(value) for value in row.split()] for _, row in rows]
+    if (
+        len(queries) != 4
+        or len(documents) != 4
+        or [index for index, _ in rows] != ["0", "1", "2", "3"]
+        or any(len(row) != 4 for row in scores)
+    ):
+        raise ValueError("Expected four queries, four documents and a 4 × 4 score matrix.")
+    texts = ["query: " + query for query in queries] + [
+        "passage: " + document for document in documents
+    ]
+    return texts, len(queries), scores
 
 
 @torch.inference_mode()
@@ -49,7 +91,7 @@ def cuda_embeddings(model_path, revision, batch):
     return F.normalize(pooled / mask.sum(dim=1, keepdim=True), dim=-1).cpu()
 
 
-def ascend_embeddings(model_path, revision):
+def ascend_embeddings(model_path, revision, texts):
     from sglang import Engine
 
     engine = Engine(
@@ -64,9 +106,9 @@ def ascend_embeddings(model_path, revision):
         mem_fraction_static=0.3,
     )
     try:
-        forward = engine.encode(TEXTS)
-        reverse = engine.encode(TEXTS[::-1])
-        singles = [engine.encode([text])[0] for text in TEXTS]
+        forward = engine.encode(texts)
+        reverse = engine.encode(texts[::-1])
+        singles = [engine.encode([text])[0] for text in texts]
     finally:
         engine.shutdown()
 
@@ -86,18 +128,35 @@ def main():
     mode.add_argument(
         "--compare-to", type=Path, help="JSON generated with --cuda-reference"
     )
+    mode.add_argument(
+        "--nvidia-model-card",
+        type=Path,
+        help="Raw NVIDIA README.md with published CUDA scores",
+    )
     args = parser.parse_args()
+
+    texts, query_count = TEXTS, len(TEXTS) // 2
+    if args.nvidia_model_card:
+        try:
+            card_bytes = args.nvidia_model_card.read_bytes()
+            card = card_bytes.decode("utf-8").replace("\r\n", "\n")
+            texts, query_count, published_scores = model_card_reference(card)
+            reference_scores = torch.tensor(published_scores, dtype=torch.float32)
+            if not torch.isfinite(reference_scores).all():
+                raise ValueError("NVIDIA model card scores must be finite.")
+        except (OSError, SyntaxError, ValueError) as error:
+            parser.error(str(error))
 
     tokenizer = AutoTokenizer.from_pretrained(
         args.model_path, revision=args.revision, padding_side="left"
     )
-    batch = tokenizer(TEXTS, padding=True, return_tensors="pt")
+    batch = tokenizer(texts, padding=True, return_tensors="pt")
     token_ids = [
         ids[mask.bool()].tolist()
         for ids, mask in zip(batch.input_ids, batch.attention_mask)
     ]
     result = {
-        "texts": TEXTS,
+        "texts": texts,
         "revision": args.revision,
         "token_ids": token_ids,
         "lengths": [len(ids) for ids in token_ids],
@@ -108,44 +167,42 @@ def main():
         if not torch.cuda.is_available():
             raise SystemExit("--cuda-reference requires a CUDA device.")
         actual = cuda_embeddings(args.model_path, args.revision, batch)
-        if actual.shape != (len(TEXTS), 2048) or not torch.isfinite(actual).all():
+        if actual.shape != (len(texts), 2048) or not torch.isfinite(actual).all():
             raise SystemExit("Invalid CUDA reference embeddings.")
         result.update(
             device=torch.cuda.get_device_name(),
             dtype="float32",
             embeddings=actual.tolist(),
-            query_passage_scores=(actual[:3] @ actual[3:].T).tolist(),
+            query_passage_scores=(actual[:query_count] @ actual[query_count:].T).tolist(),
         )
     else:
-        reference = json.loads(args.compare_to.read_text(encoding="utf-8"))
-        for field in ("texts", "revision", "token_ids"):
-            if reference[field] != result[field]:
-                raise SystemExit(f"CUDA reference has different {field}.")
-        expected = torch.tensor(reference["embeddings"], dtype=torch.float32)
-        actual, reordered, singles = ascend_embeddings(args.model_path, args.revision)
-        for embeddings in (expected, actual, reordered, singles):
-            if embeddings.shape != (len(TEXTS), 2048) or not torch.isfinite(
-                embeddings
-            ).all():
+        if args.compare_to:
+            reference = json.loads(args.compare_to.read_text(encoding="utf-8"))
+            for field in ("texts", "revision", "token_ids"):
+                if reference[field] != result[field]:
+                    raise SystemExit(f"CUDA reference has different {field}.")
+            expected = torch.tensor(reference["embeddings"], dtype=torch.float32)
+            if expected.shape != (len(texts), 2048) or not torch.isfinite(expected).all():
+                raise SystemExit("Invalid CUDA reference embeddings.")
+            reference_scores = expected[:query_count] @ expected[query_count:].T
+
+        actual, reordered, singles = ascend_embeddings(
+            args.model_path, args.revision, texts
+        )
+        for embeddings in (actual, reordered, singles):
+            if embeddings.shape != (len(texts), 2048) or not torch.isfinite(embeddings).all():
                 raise SystemExit("Invalid embedding shape or non-finite values.")
 
-        cosines = F.cosine_similarity(actual, expected, dim=-1)
         max_norm_error = (actual.norm(dim=-1) - 1).abs().max().item()
         reorder_error = (actual - reordered).abs().max().item()
         single_error = (actual - singles).abs().max().item()
-        scores = actual[:3] @ actual[3:].T
-        reference_scores = expected[:3] @ expected[3:].T
+        scores = actual[:query_count] @ actual[query_count:].T
         top1 = scores.argmax(dim=-1).tolist()
         reference_top1 = reference_scores.argmax(dim=-1).tolist()
         result.update(
             backend="ascend",
             use_fia=os.getenv("ASCEND_USE_FIA", "0"),
             dtype="bfloat16",
-            reference_device=reference["device"],
-            reference_file=str(args.compare_to),
-            min_cosine_vs_cuda_fp32=cosines.min().item(),
-            cosines_vs_cuda_fp32=cosines.tolist(),
-            max_abs_error_vs_cuda_fp32=(actual - expected).abs().max().item(),
             max_norm_error=max_norm_error,
             reordered_batch_max_diff=reorder_error,
             singleton_batch_max_diff=single_error,
@@ -153,12 +210,32 @@ def main():
             cuda_query_passage_scores=reference_scores.tolist(),
             top1=top1,
             cuda_top1=reference_top1,
-            passed=(
-                cosines.min().item() >= MIN_COSINE
-                and max_norm_error <= NORM_ATOL
-                and max(reorder_error, single_error) <= BATCH_ATOL
-                and top1 == reference_top1
-            ),
+        )
+        if args.nvidia_model_card:
+            score_error = (scores - reference_scores).abs().max().item()
+            result.update(
+                reference_device="NVIDIA CUDA BF16 (model card)",
+                reference_file=str(args.nvidia_model_card),
+                reference_sha256=hashlib.sha256(card_bytes).hexdigest(),
+                max_abs_score_error=score_error,
+                score_atol=PUBLISHED_SCORE_ATOL,
+            )
+            reference_passed = score_error <= PUBLISHED_SCORE_ATOL
+        else:
+            cosines = F.cosine_similarity(actual, expected, dim=-1)
+            result.update(
+                reference_device=reference["device"],
+                reference_file=str(args.compare_to),
+                min_cosine_vs_cuda_fp32=cosines.min().item(),
+                cosines_vs_cuda_fp32=cosines.tolist(),
+                max_abs_error_vs_cuda_fp32=(actual - expected).abs().max().item(),
+            )
+            reference_passed = cosines.min().item() >= MIN_COSINE
+        result["passed"] = (
+            reference_passed
+            and max_norm_error <= NORM_ATOL
+            and max(reorder_error, single_error) <= BATCH_ATOL
+            and top1 == reference_top1
         )
 
     args.output.write_text(

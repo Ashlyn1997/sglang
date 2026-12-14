@@ -88,6 +88,15 @@ bash nemotron3-embed-npu-workspace/output/run_a3_nemotron3_embedding.sh \
 
 运行结果保存在 `nemotron3-embed-npu-workspace/output/`。脚本可用于 A2 预验证和 A3 正式验收，记录的设备以 `npu-smi.txt` 为准。
 
+### 使用 NVIDIA 公开 CUDA 分数
+
+没有 CUDA 主机时，可以用 [NVIDIA 模型卡的 Transformers 示例](https://huggingface.co/nvidia/Nemotron-3-Embed-1B-BF16#transformers)评估真实权重。下载原始 `README.md` 后，脚本读取同一组四个查询、四份文档以及公开的 BF16 相似度矩阵，保留示例输入里的换行。该模式对比矩阵最大绝对差、Top-1、归一化和批次一致性。矩阵误差阈值 `0.01` 是本实验设定，逐向量 CUDA FP32 cosine 需要独立的 CUDA 向量参考。
+
+```bash
+bash nemotron3-embed-npu-workspace/output/run_a3_nemotron3_embedding.sh \
+  /workspace/Nemotron-3-Embed-1B-BF16 --nvidia-model-card /workspace/nemotron-nvidia-readme.md
+```
+
 ## 待补充
 
 - 真实权重下载或本地挂载

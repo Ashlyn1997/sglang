@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODEL_PATH="${1:?usage: $0 MODEL_PATH CUDA_REFERENCE_JSON [REVISION]}"
-CUDA_REFERENCE="${2:?pass the JSON generated on CUDA with --cuda-reference}"
+MODEL_PATH="${1:?usage: $0 MODEL_PATH {CUDA_REFERENCE_JSON | --nvidia-model-card README.md} [REVISION]}"
+shift
+if [[ "${1:-}" == --nvidia-model-card ]]; then
+  REFERENCE_FLAG="$1"
+  shift
+else
+  REFERENCE_FLAG=--compare-to
+fi
+REFERENCE_PATH="${1:?pass the CUDA reference JSON or NVIDIA model card path}"
+shift
 
 if [[ -d "$MODEL_PATH" ]]; then
   if [[ ! -r "$MODEL_PATH/config.json" ]]; then
@@ -13,14 +21,14 @@ elif [[ "$MODEL_PATH" == /* || "$MODEL_PATH" == ./* || "$MODEL_PATH" == ../* ]];
   printf 'Model directory not found: %s\n' "$MODEL_PATH" >&2
   exit 2
 fi
-if [[ ! -f "$CUDA_REFERENCE" || ! -r "$CUDA_REFERENCE" ]]; then
-  printf 'CUDA reference JSON not found or unreadable: %s\n' "$CUDA_REFERENCE" >&2
+if [[ ! -f "$REFERENCE_PATH" || ! -r "$REFERENCE_PATH" ]]; then
+  printf 'Reference file not found or unreadable: %s\n' "$REFERENCE_PATH" >&2
   exit 2
 fi
 
-COMPARE_ARGS=(--compare-to "$CUDA_REFERENCE")
-if [[ -n "${3:-}" ]]; then
-  COMPARE_ARGS+=(--revision "$3")
+COMPARE_ARGS=("$REFERENCE_FLAG" "$REFERENCE_PATH")
+if [[ -n "${1:-}" ]]; then
+  COMPARE_ARGS+=(--revision "$1")
 fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${SGLANG_REPO:-$SCRIPT_DIR/../..}" && pwd)"
