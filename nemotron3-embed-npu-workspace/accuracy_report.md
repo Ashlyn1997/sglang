@@ -26,6 +26,8 @@
 - BF16 NPU 小模型回归（A2，2026-12-14）：**通过**。`test_bf16_ascend_matches_hf` 内的 Native SDPA 与 FIA 两个子用例均通过，首次输出 `Ran 1 test in 102.963s` 和 `OK`。提交 `8710c4340` 的复现运行再次通过，耗时 54.652 秒。这是随机小模型对照结果，真实 1B 权重精度待测。
 - A2 环境对照：同一容器从 `/tmp` 启动时，Python 加载了镜像自带的 `/sgl-workspace/sglang/python/sglang/__init__.py`，成功导入 `Engine`。镜像自带的 SGLang `f308abc052` 缺少 `nemotron3_embedding.py`。切到实验分支源码时出现上述导入错误。
 - 真实权重精度对照：复现运行传入示例占位路径，两个模式均在解析模型位置时退出，未加载真实权重。复现脚本已增加输入检查，在运行小模型前验证本地模型目录和 CUDA JSON 路径。
+- A2 掉线后的重试：小模型生成了 checkpoint 并进入 Engine 初始化。两条路径均在 `halDeviceOpen` 打开逻辑设备 0 时失败，随后 `aclrtGetMemInfo` 返回 `107002`。该次运行未进入推理，待确认设备映射与运行时可用性。
+- 重连容器可加载 `/workspace/nemotron-a2-runtime` 中的 Transformers 5.19.0 和自编译 kernel。`npu-smi` 显示 910B3 的物理编号为 4，容器存在 `/dev/davinci4`，TorchNPU 枚举到 1 张卡。脱离 SGLang 的 `torch.npu.set_device(0)` 仍在 `halDeviceOpen` 失败并返回 `507033`。
 
 ## A2 环境适配记录
 
