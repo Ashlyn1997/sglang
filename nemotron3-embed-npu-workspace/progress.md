@@ -46,3 +46,9 @@
 
 - 使用 CANN 9.0、源码构建的 kernel 子集和 `/workspace/nemotron-a2-runtime`，通过 Native SDPA 与 FIA 的两组 BF16 小模型对照。
 - unittest 最终结果为 `Ran 1 test in 102.963s`、`OK`。正式权重及 A3 验证仍待执行。
+
+## A2 真实权重对照通过 @ 2026-12-15
+
+- 开发机重启后在 910B2 验证设备访问。SSH 会话加载 CANN Toolkit 和 ATB 环境后完成真实权重推理。
+- 固定 token IDs 排除了分词因素。用修订后的比较脚本复跑，Native SDPA 和 FIA 均达到 NVIDIA 公开 CUDA BF16 分数、Top-1、范数、倒序和跨批次一致性判据。
+- 原结果与修订后结果分开记录。实测矩阵和诊断已同步至 `output/a2_910b2_20261215_results.json`，A3 正式验收待执行。

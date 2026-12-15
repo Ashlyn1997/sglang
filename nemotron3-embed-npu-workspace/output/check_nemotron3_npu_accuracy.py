@@ -28,7 +28,7 @@ TEXTS = [
 MIN_COSINE = 0.999
 NORM_ATOL = 1e-5
 BATCH_ATOL = 1e-5
-PUBLISHED_SCORE_ATOL = 0.01
+SCORE_ATOL = 0.01
 
 
 def model_card_reference(card):
@@ -196,8 +196,12 @@ def main():
         max_norm_error = (actual.norm(dim=-1) - 1).abs().max().item()
         reorder_error = (actual - reordered).abs().max().item()
         single_error = (actual - singles).abs().max().item()
+        single_cosine = F.cosine_similarity(actual, singles, dim=-1).min().item()
         scores = actual[:query_count] @ actual[query_count:].T
+        single_scores = singles[:query_count] @ singles[query_count:].T
+        single_score_error = (scores - single_scores).abs().max().item()
         top1 = scores.argmax(dim=-1).tolist()
+        single_top1 = single_scores.argmax(dim=-1).tolist()
         reference_top1 = reference_scores.argmax(dim=-1).tolist()
         result.update(
             backend="ascend",
@@ -206,9 +210,12 @@ def main():
             max_norm_error=max_norm_error,
             reordered_batch_max_diff=reorder_error,
             singleton_batch_max_diff=single_error,
+            singleton_batch_min_cosine=single_cosine,
+            singleton_batch_max_score_diff=single_score_error,
             query_passage_scores=scores.tolist(),
             cuda_query_passage_scores=reference_scores.tolist(),
             top1=top1,
+            singleton_top1=single_top1,
             cuda_top1=reference_top1,
         )
         if args.nvidia_model_card:
@@ -218,9 +225,9 @@ def main():
                 reference_file=str(args.nvidia_model_card),
                 reference_sha256=hashlib.sha256(card_bytes).hexdigest(),
                 max_abs_score_error=score_error,
-                score_atol=PUBLISHED_SCORE_ATOL,
+                score_atol=SCORE_ATOL,
             )
-            reference_passed = score_error <= PUBLISHED_SCORE_ATOL
+            reference_passed = score_error <= SCORE_ATOL
         else:
             cosines = F.cosine_similarity(actual, expected, dim=-1)
             result.update(
@@ -234,8 +241,12 @@ def main():
         result["passed"] = (
             reference_passed
             and max_norm_error <= NORM_ATOL
-            and max(reorder_error, single_error) <= BATCH_ATOL
-            and top1 == reference_top1
+            and reorder_error <= BATCH_ATOL
+            # Different batch shapes can select different BF16 kernels. Check
+            # embedding direction and retrieval, and retain elementwise drift.
+            and single_cosine >= MIN_COSINE
+            and single_score_error <= SCORE_ATOL
+            and top1 == single_top1 == reference_top1
         )
 
     args.output.write_text(

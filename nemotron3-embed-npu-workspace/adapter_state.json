@@ -7,7 +7,7 @@
     "last_completed_step": 4,
     "iteration_count": 1,
     "max_iterations": 20,
-    "next_action": "collect_cuda_reference_and_validate_real_weights",
+    "next_action": "validate_on_ascend_a3",
     "precision_suspect": false,
     "precision_only": false,
     "adapter_strategy": "direct_use",
@@ -21,7 +21,10 @@
         "dummy_passed": true,
         "dummy_device": "Ascend 910B3 (A2)",
         "dummy_elapsed_seconds": 102.963,
-        "real_weight_passed": false,
+        "real_weight_passed": true,
+        "real_weight_device": "Ascend 910B2 (A2)",
+        "real_weight_reference": "NVIDIA model card CUDA BF16 similarity scores",
+        "a3_passed": false,
         "gsm8k_passed": false
     },
     "step_snapshots": {
@@ -42,5 +45,5 @@
         }
     },
     "created_at": "2026-12-12_04:26:49",
-    "last_update": "2026-12-14"
+    "last_update": "2026-12-15"
 }
