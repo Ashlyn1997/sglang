@@ -7,7 +7,7 @@
     "last_completed_step": 4,
     "iteration_count": 1,
     "max_iterations": 20,
-    "next_action": "validate_on_ascend_a3",
+    "next_action": "coordinate_upstream_submission",
     "precision_suspect": false,
     "precision_only": false,
     "adapter_strategy": "direct_use",
@@ -25,6 +25,7 @@
         "real_weight_device": "Ascend 910B2 (A2)",
         "real_weight_reference": "NVIDIA model card CUDA BF16 similarity scores",
         "a3_passed": false,
+        "a3_status": "not_run_environment_unavailable",
         "gsm8k_passed": false
     },
     "step_snapshots": {
